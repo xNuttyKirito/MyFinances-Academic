@@ -1,0 +1,123 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function accountActive() {
+      return request.auth != null
+        && !exists(
+          /databases/$(database)/documents/accountDeletions/$(request.auth.uid)
+        );
+    }
+
+    function recentlyAuthenticated() {
+      return request.auth != null
+        && request.auth.token.auth_time is int
+        && request.auth.token.auth_time * 1000
+          >= request.time.toMillis() - 300000;
+    }
+
+    match /accountDeletions/{userId} {
+      allow get: if request.auth != null
+        && request.auth.uid == userId;
+
+      allow list: if false;
+
+      allow create: if recentlyAuthenticated()
+        && request.auth.uid == userId
+        && request.resource.data.keys().hasOnly(['deletedAt'])
+        && request.resource.data.deletedAt == request.time;
+
+      allow update: if false;
+
+      allow delete: if recentlyAuthenticated()
+        && request.auth.uid == userId
+        && resource.data.deletedAt is timestamp
+        && request.time < resource.data.deletedAt
+          + duration.value(30, 'd');
+    }
+
+    match /spaces/{spaceId} {
+
+      allow read: if accountActive()
+        && request.auth.uid in resource.data.memberIds;
+
+      allow create: if accountActive()
+        && request.resource.data.keys().hasOnly([
+          'name', 'ownerId', 'memberIds', 'createdAt'
+        ])
+        && request.resource.data.ownerId == request.auth.uid
+        && request.resource.data.memberIds == [request.auth.uid]
+        && request.resource.data.name is string
+        && request.resource.data.name.size() > 0
+        && request.resource.data.name.size() <= 20
+        && request.resource.data.createdAt == request.time;
+
+      function activeSpace(data) {
+        return data.get('deletedAt', null) == null;
+      }
+
+      function ownerCanManage() {
+        return accountActive()
+          && request.auth.uid == resource.data.ownerId;
+      }
+
+      function validRename() {
+        return activeSpace(resource.data)
+          && request.resource.data.diff(resource.data)
+            .affectedKeys().hasOnly(['name'])
+          && request.resource.data.name is string
+          && request.resource.data.name.size() > 0
+          && request.resource.data.name.size() <= 20;
+      }
+
+      function validSoftDelete() {
+        return activeSpace(resource.data)
+          && request.resource.data.diff(resource.data)
+            .affectedKeys().hasOnly([
+              'deletedAt', 'memberIds', 'deletedMemberIds'
+            ])
+          && request.resource.data.deletedAt == request.time
+          && request.resource.data.deletedMemberIds
+            == resource.data.memberIds
+          && request.resource.data.memberIds == [request.auth.uid];
+      }
+
+      function validRestore() {
+        return resource.data.get('deletedAt', null) is timestamp
+          && request.time < resource.data.deletedAt
+            + duration.value(30, 'd')
+          && request.resource.data.diff(resource.data)
+            .affectedKeys().hasOnly([
+              'deletedAt', 'memberIds', 'deletedMemberIds'
+            ])
+          && !request.resource.data.keys().hasAny([
+              'deletedAt', 'deletedMemberIds'
+            ])
+          && request.resource.data.memberIds
+            == resource.data.deletedMemberIds;
+      }
+
+      allow update: if ownerCanManage()
+        && (validRename() || validSoftDelete() || validRestore());
+
+      allow delete: if false;
+
+      match /records/{recordId} {
+
+        function isOwner() {
+          let space = get(
+            /databases/$(database)/documents/spaces/$(spaceId)
+          ).data;
+
+          return accountActive()
+            && space.ownerId == request.auth.uid
+            && space.get('deletedAt', null) == null;
+        }
+
+        allow read: if isOwner();
+        // Financial record editing is outside this academic sprint.
+        allow create, update, delete: if false;
+      }
+    }
+  }
+}

@@ -1,0 +1,24 @@
+{
+    "flutter":  {
+                    "platforms":  {
+                                      "android":  {
+                                                      "default":  {
+                                                                      "projectId":  "myfinances-academic",
+                                                                      "appId":  "1:908480242695:android:bfc19c277bd7d21f3e76a2",
+                                                                      "fileOutput":  "android/app/google-services.json"
+                                                                  }
+                                                  },
+                                      "dart":  {
+                                                   "lib/firebase_options.dart":  {
+                                                                                     "projectId":  "myfinances-academic",
+                                                                                     "configurations":  {
+                                                                                                            "android":  "1:908480242695:android:bfc19c277bd7d21f3e76a2"
+                                                                                                        }
+                                                                                 }
+                                               }
+                                  }
+                },
+    "firestore":  {
+                      "rules":  "firestore.rules"
+                  }
+}

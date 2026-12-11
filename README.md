@@ -1,18 +1,55 @@
+## Author
+
+Mohamad Yazbak
+
 # MyFinances – Sprint 01
 
 MyFinances is an Android personal finance application built with Flutter and Firebase. It helps users organize financial spaces and view their financial position.
 
-## Sprint 01 features
+## Sprint 01 Features
 
-- Authentication: email/password registration and sign-in, Google sign-in, password recovery.
-- Financial spaces and account management: create, select, rename, delete and restore spaces, change appearance, and deactivate or restore an account.
-- Financial overview: total balance, current-month income, used money and net wealth change.
+### PRD 01 – Authentication
+- Email and password sign-in.
+- Google sign-in.
+- Account registration.
+- Password recovery.
 
-New spaces start with zero balances. The overview reads existing records; entering financial records is outside this sprint.
+### PRD 02 – Financial Space Management
+- Create and select financial spaces.
+- Rename financial spaces.
+- Delete financial spaces.
+- Restore deleted spaces within 30 days.
 
-## Running the application
+### PRD 03 – Themes and Appearance
+- Light, Dark, Warm and Lavender themes.
+- Application-wide theme switching.
+- Persistent appearance preferences.
 
-Requirements: Flutter SDK (Dart compatible with the version in pubspec.yaml), Android SDK, an Android emulator or device, Firebase CLI and FlutterFire CLI.
+### PRD 04 – Account Management
+- Account settings.
+- Identity verification.
+- Sign out.
+- Account deactivation and restoration within 30 days.
+
+### PRD 05 – Financial Overview
+- Total Balance.
+- Monthly Income.
+- Used Money.
+- Net Wealth Change.
+
+New financial spaces start with zero balances. The financial overview reads existing financial records.
+
+## Running the Application
+
+### Requirements
+
+- Flutter SDK and Dart.
+- Android SDK.
+- Android emulator or Android device.
+- Firebase CLI.
+- FlutterFire CLI.
+
+### Installation
 
 Clone the repository:
 
@@ -21,9 +58,11 @@ git clone https://github.com/xNuttyKirito/MyFinances-Academic.git
 cd MyFinances-Academic
 ```
 
-For an independent installation, create a Firebase project, enable Email/Password and Google authentication, and create a Cloud Firestore database. Register Android package `com.myfinances.academic` and add the SHA-1 and SHA-256 fingerprints of your signing certificate.
+For an independent installation, create a Firebase project, enable Email/Password and Google authentication, and create a Cloud Firestore database.
 
-If Firebase configuration files are not supplied, generate them using your project ID:
+Register the Android package `com.myfinances.academic` and add the SHA-1 and SHA-256 fingerprints of your signing certificate.
+
+If the Firebase configuration files are not supplied, generate them using your Firebase project ID:
 
 ```powershell
 dart pub global activate flutterfire_cli
@@ -38,6 +77,6 @@ flutter pub get
 flutter run
 ```
 
-## PRDs
+## Product Requirements Documents
 
-The three Sprint 01 product requirements documents are in the `docs/` directory.
+All five Sprint 01 PRDs are available in the `docs/` directory.
